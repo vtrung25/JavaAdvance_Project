@@ -1,7 +1,9 @@
 package presentation;
 
+import model.Booking;
 import model.Room;
 import model.Equipment;
+import service.AdminService;
 import service.RoomService;
 import service.EquipmentService;
 import service.UserService;
@@ -15,7 +17,7 @@ public class MenuAdmin {
     private static RoomService roomService = new RoomService();
     private static EquipmentService equipmentService = new EquipmentService();
     private static UserService userService = new UserService();
-
+    private static AdminService adminService = new AdminService();
     public static void showAdminMenu() {
         Scanner sc = new Scanner(System.in);
         int choice;
@@ -25,6 +27,7 @@ public class MenuAdmin {
             System.out.println("1. Quản lý phòng họp");
             System.out.println("2. Quản lý thiết bị di động");
             System.out.println("3. Tạo tài khoản Support Staff");
+            System.out.println("4. Quản lý booking (phê duyệt)");
             System.out.println("0. Thoát");
             choice = InputValidate.getInteger(sc, "Chọn: ", "Lựa chọn không hợp lệ. Nhập lại!");
 
@@ -32,6 +35,7 @@ public class MenuAdmin {
                 case 1 -> manageRooms(sc);
                 case 2 -> manageEquipment(sc);
                 case 3 -> createSupportStaff(sc);
+                case 4 -> manageBookings(sc);
                 case 0 -> System.out.println("Thoát menu Admin.");
                 default -> System.out.println("Lựa chọn không hợp lệ!");
             }
@@ -85,25 +89,50 @@ public class MenuAdmin {
 
     private static void manageEquipment(Scanner sc) {
         System.out.println("\n--- Quản lý Thiết bị ---");
-        List<Equipment> list = equipmentService.getAllEquipment();
-        for (Equipment eq : list) {
-            System.out.println(eq.getId() + " - " + eq.getName() + " - Khả dụng: " + eq.getAvailableQuantity());
+        System.out.println("1. Thêm thiết bị");
+        System.out.println("2. Sửa thiết bị");
+        System.out.println("3. Xóa thiết bị");
+        System.out.println("4. Xem danh sách thiết bị");
+        int choice = InputValidate.getInteger(sc, "Chọn: ", "Lựa chọn không hợp lệ. Nhập lại!");
+
+        switch (choice) {
+            case 1 -> {
+                String name = InputValidate.getString(sc, "Tên thiết bị: ");
+                int total = InputValidate.getInteger(sc, "Tổng số lượng: ", "Số lượng không hợp lệ. Nhập lại!");
+                int available = InputValidate.getInteger(sc, "Số lượng khả dụng: ", "Số lượng không hợp lệ. Nhập lại!");
+                String status = InputValidate.getString(sc, "Trạng thái (AVAILABLE/BROKEN): ");
+
+                Equipment eq = new Equipment(0, name, total, available, status);
+                boolean ok = equipmentService.addEquipment(eq);
+                System.out.println(ok ? "Thêm thiết bị thành công!" : "Thêm thiết bị thất bại!");
+            }
+            case 2 -> {
+                int id = InputValidate.getInteger(sc, "ID thiết bị cần sửa: ", "ID không hợp lệ. Nhập lại!");
+                String name = InputValidate.getString(sc, "Tên mới: ");
+                int total = InputValidate.getInteger(sc, "Tổng số lượng mới: ", "Số lượng không hợp lệ. Nhập lại!");
+                int available = InputValidate.getInteger(sc, "Số lượng khả dụng mới: ", "Số lượng không hợp lệ. Nhập lại!");
+                String status = InputValidate.getString(sc, "Trạng thái mới (AVAILABLE/BROKEN): ");
+
+                Equipment eq = new Equipment(id, name, total, available, status);
+                boolean ok = equipmentService.updateEquipment(eq);
+                System.out.println(ok ? "Cập nhật thiết bị thành công!" : "Cập nhật thất bại!");
+            }
+            case 3 -> {
+                int id = InputValidate.getInteger(sc, "Nhập ID thiết bị cần xóa: ", "ID không hợp lệ. Nhập lại!");
+                boolean ok = equipmentService.deleteEquipment(id);
+                System.out.println(ok ? "Xóa thiết bị thành công!" : "Xóa thất bại!");
+            }
+            case 4 -> {
+                List<Equipment> list = equipmentService.getAllEquipment();
+                System.out.println("Danh sách thiết bị:");
+                for (Equipment eq : list) {
+                    System.out.println(eq.getId() + " - " + eq.getName() +
+                            " - Tổng: " + eq.getTotalQuantity() +
+                            " - Khả dụng: " + eq.getAvailableQuantity() +
+                            " - Trạng thái: " + eq.getStatus());
+                }
+            }
         }
-
-        System.out.print("ID thiết bị cần cập nhật: ");
-        int id = sc.nextInt(); sc.nextLine();
-        System.out.print("Tên thiết bị: ");
-        String name = sc.nextLine();
-        System.out.print("Tổng số lượng: ");
-        int total = sc.nextInt(); sc.nextLine();
-        System.out.print("Số lượng khả dụng: ");
-        int available = sc.nextInt(); sc.nextLine();
-        System.out.print("Trạng thái (AVAILABLE/BROKEN): ");
-        String status = sc.nextLine();
-
-        Equipment eq = new Equipment(id, name, total, available, status);
-        boolean ok = equipmentService.updateEquipment(eq);
-        System.out.println(ok ? "Cập nhật thiết bị thành công!" : "Cập nhật thất bại!");
     }
 
     private static void createSupportStaff(Scanner sc) {
@@ -150,5 +179,39 @@ public class MenuAdmin {
 
         boolean ok = userService.registerSupportStaff(username, password, dept, phone);
         System.out.println(ok ? "Tạo tài khoản Support Staff thành công!" : "Thất bại!");
+    }
+
+    private static void manageBookings(Scanner sc) {
+        System.out.println("\n--- Quản lý Booking ---");
+        System.out.println("1. Xem danh sách booking PENDING");
+        System.out.println("2. Duyệt booking");
+        System.out.println("3. Từ chối booking");
+        int choice = InputValidate.getInteger(sc, "Chọn: ", "Lựa chọn không hợp lệ!");
+
+        switch (choice) {
+            case 1 -> {
+                List<Booking> pending = adminService.getPendingBookings();
+                if (pending == null || pending.isEmpty()) {
+                    System.out.println("Không có booking nào đang chờ duyệt.");
+                } else {
+                    System.out.println("=== Booking PENDING ===");
+                    for (Booking b : pending) {
+                        System.out.println("ID: " + b.getId() + " - Room: " + b.getRoomId() +
+                                " - User: " + b.getUserId() + " - Từ " + b.getStartTime() + " đến " + b.getEndTime());
+                    }
+                }
+            }
+            case 2 -> {
+                int id = InputValidate.getInteger(sc, "Nhập ID booking cần duyệt: ", "ID không hợp lệ!");
+                int staffId = InputValidate.getInteger(sc, "Nhập ID Support Staff: ", "ID không hợp lệ!");
+                boolean ok = adminService.approveBooking(id, staffId);
+                System.out.println(ok ? "Duyệt thành công!" : "Duyệt thất bại!");
+            }
+            case 3 -> {
+                int id = InputValidate.getInteger(sc, "Nhập ID booking cần từ chối: ", "ID không hợp lệ!");
+                boolean ok = adminService.rejectBooking(id);
+                System.out.println(ok ? "Từ chối thành công!" : "Từ chối thất bại!");
+            }
+        }
     }
 }

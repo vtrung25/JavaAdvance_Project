@@ -9,6 +9,31 @@ import java.sql.SQLException;
 public class UserService {
     private UserDAO userDAO = new UserDAO();
 
+    public UserService() {
+        // Khi khởi tạo service, đảm bảo có admin
+        ensureDefaultAdmin();
+    }
+
+    private void ensureDefaultAdmin() {
+        try {
+            if (!userDAO.existsByUsername("admin")) {
+                User admin = new User(
+                        0,
+                        "admin",
+                        // mật khẩu nên hash bằng BCrypt, ví dụ "admin123"
+                        util.PasswordUltil.hashPassword("admin123"),
+                        "ADMIN",
+                        "Management",
+                        "000000000"
+                );
+                userDAO.addUser(admin);
+                System.out.println("Tài khoản admin mặc định đã được tạo: username=admin, password=admin123");
+            }
+        } catch (Exception e) {
+            System.out.println("Lỗi khi tạo admin mặc định: " + e.getMessage());
+        }
+    }
+
     // Đăng ký Employee
     public boolean registerEmployee(String username, String password, String department, String phone) {
         try {

@@ -94,8 +94,8 @@ public class MenuMain {
                         // điều hướng
                         switch (user.getRole()) {
                             case "ADMIN" -> MenuAdmin.showAdminMenu();
-                            // case "EMPLOYEE" -> MenuEmployee.showEmployeeMenu();
-                            // case "SUPPORT" -> MenuSupportStaff.showSupportMenu();
+                             case "EMPLOYEE" -> MenuEmployee.showEmployeeMenu(user);
+                             case "SUPPORT" -> MenuSupportStaff.showSupportMenu(user);
                         }
                         break;
                     } else {

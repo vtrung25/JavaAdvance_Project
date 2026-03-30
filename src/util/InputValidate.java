@@ -1,5 +1,8 @@
 package util;
 
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
+import java.time.format.DateTimeParseException;
 import java.util.Scanner;
 
 public class InputValidate {
@@ -40,5 +43,19 @@ public class InputValidate {
             }
             System.out.println("Không được để trống, vui lòng nhập lại!");
         }
+    }
+
+    public static LocalDateTime getDateTime(Scanner scanner, String suggestion) {
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm");
+        while (true) {
+            try {
+                System.out.print(suggestion + " (định dạng yyyy-MM-dd HH:mm): ");
+                String input = scanner.nextLine().trim();
+                return LocalDateTime.parse(input, formatter);
+            } catch (DateTimeParseException e) {
+                System.out.println("Sai định dạng thời gian, vui lòng nhập lại!");
+            }
+        }
+
     }
 }
