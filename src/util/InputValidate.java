@@ -45,17 +45,30 @@ public class InputValidate {
         }
     }
 
-    public static LocalDateTime getDateTime(Scanner scanner, String suggestion) {
+    public static LocalDateTime getDateTime(Scanner scanner, String suggestion, LocalDateTime startTime) {
         DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm");
         while (true) {
             try {
                 System.out.print(suggestion + " (định dạng yyyy-MM-dd HH:mm): ");
                 String input = scanner.nextLine().trim();
-                return LocalDateTime.parse(input, formatter);
+                LocalDateTime dateTime = LocalDateTime.parse(input, formatter);
+
+                // Validation: không cho phép nhập thời gian quá khứ
+                if (dateTime.isBefore(LocalDateTime.now())) {
+                    System.out.println("Thời gian không được ở quá khứ, vui lòng nhập lại!");
+                    continue;
+                }
+
+                // Nếu đây là thời gian kết thúc, kiểm tra không được trước thời gian bắt đầu
+                if (startTime != null && dateTime.isBefore(startTime)) {
+                    System.out.println("Thời gian kết thúc không được trước thời gian bắt đầu!");
+                    continue;
+                }
+
+                return dateTime;
             } catch (DateTimeParseException e) {
                 System.out.println("Sai định dạng thời gian, vui lòng nhập lại!");
             }
         }
-
     }
 }

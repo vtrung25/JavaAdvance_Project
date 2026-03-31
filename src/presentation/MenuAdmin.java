@@ -3,6 +3,7 @@ package presentation;
 import model.Booking;
 import model.Room;
 import model.Equipment;
+import model.User;
 import service.AdminService;
 import service.RoomService;
 import service.EquipmentService;
@@ -28,7 +29,7 @@ public class MenuAdmin {
             System.out.println("2. Quản lý thiết bị di động");
             System.out.println("3. Tạo tài khoản Support Staff");
             System.out.println("4. Quản lý booking (phê duyệt)");
-            System.out.println("0. Thoát");
+            System.out.println("0. Đăng xuất");
             choice = InputValidate.getInteger(sc, "Chọn: ", "Lựa chọn không hợp lệ. Nhập lại!");
 
             switch (choice) {
@@ -36,7 +37,7 @@ public class MenuAdmin {
                 case 2 -> manageEquipment(sc);
                 case 3 -> createSupportStaff(sc);
                 case 4 -> manageBookings(sc);
-                case 0 -> System.out.println("Thoát menu Admin.");
+                case 0 -> MenuMain.main(new String[]{});
                 default -> System.out.println("Lựa chọn không hợp lệ!");
             }
         } while (choice != 0);
@@ -48,6 +49,7 @@ public class MenuAdmin {
         System.out.println("2. Sửa phòng");
         System.out.println("3. Xóa phòng");
         System.out.println("4. Xem danh sách phòng");
+        System.out.println("0. Thoát");
         int choice = InputValidate.getInteger(sc, "Chọn: ", "Lựa chọn không hợp lệ. Nhập lại!");
 
         switch (choice) {
@@ -84,6 +86,9 @@ public class MenuAdmin {
                     System.out.println(r.getId() + " - " + r.getName() + " - Sức chứa: " + r.getCapacity());
                 }
             }
+            case 0 -> {
+                return;
+            }
         }
     }
 
@@ -93,6 +98,7 @@ public class MenuAdmin {
         System.out.println("2. Sửa thiết bị");
         System.out.println("3. Xóa thiết bị");
         System.out.println("4. Xem danh sách thiết bị");
+        System.out.println("0. Thoát");
         int choice = InputValidate.getInteger(sc, "Chọn: ", "Lựa chọn không hợp lệ. Nhập lại!");
 
         switch (choice) {
@@ -131,6 +137,9 @@ public class MenuAdmin {
                             " - Khả dụng: " + eq.getAvailableQuantity() +
                             " - Trạng thái: " + eq.getStatus());
                 }
+            }
+            case 0 -> {
+                return;
             }
         }
     }
@@ -186,6 +195,7 @@ public class MenuAdmin {
         System.out.println("1. Xem danh sách booking PENDING");
         System.out.println("2. Duyệt booking");
         System.out.println("3. Từ chối booking");
+        System.out.println("0. Thoát");
         int choice = InputValidate.getInteger(sc, "Chọn: ", "Lựa chọn không hợp lệ!");
 
         switch (choice) {
@@ -203,6 +213,22 @@ public class MenuAdmin {
             }
             case 2 -> {
                 int id = InputValidate.getInteger(sc, "Nhập ID booking cần duyệt: ", "ID không hợp lệ!");
+
+                // Hiển thị danh sách Support Staff
+                List<User> staffList = userService.getSupportStaff();
+                if (staffList.isEmpty()) {
+                    System.out.println("Chưa có Support Staff nào để phân công.");
+                    return;
+                }
+
+                System.out.println("=== Danh sách Support Staff ===");
+                for (User u : staffList) {
+                    System.out.println("ID: " + u.getId() +
+                            " - Username: " + u.getUsername() +
+                            " - Dept: " + u.getDepartment() +
+                            " - Phone: " + u.getPhone());
+                }
+
                 int staffId = InputValidate.getInteger(sc, "Nhập ID Support Staff: ", "ID không hợp lệ!");
                 boolean ok = adminService.approveBooking(id, staffId);
                 System.out.println(ok ? "Duyệt thành công!" : "Duyệt thất bại!");
@@ -211,6 +237,9 @@ public class MenuAdmin {
                 int id = InputValidate.getInteger(sc, "Nhập ID booking cần từ chối: ", "ID không hợp lệ!");
                 boolean ok = adminService.rejectBooking(id);
                 System.out.println(ok ? "Từ chối thành công!" : "Từ chối thất bại!");
+            }
+            case 4 -> {
+                return;
             }
         }
     }

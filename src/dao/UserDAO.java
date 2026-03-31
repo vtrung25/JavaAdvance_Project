@@ -4,6 +4,8 @@ import model.User;
 import util.DBConnection;
 
 import java.sql.*;
+import java.util.ArrayList;
+import java.util.List;
 
 public class UserDAO {
 
@@ -53,5 +55,27 @@ public class UserDAO {
             }
         }
         return false;
+    }
+
+    // Lấy danh sách Support Staff
+    public List<User> getSupportStaff() throws SQLException {
+        List<User> list = new ArrayList<>();
+        String sql = "SELECT * FROM users WHERE role = 'SUPPORT'";
+        try (Connection conn = DBConnection.getConnection();
+             PreparedStatement stmt = conn.prepareStatement(sql)) {
+            ResultSet rs = stmt.executeQuery();
+            while (rs.next()) {
+                User u = new User(
+                        rs.getInt("id"),
+                        rs.getString("username"),
+                        rs.getString("password_hash"),
+                        rs.getString("role"),
+                        rs.getString("department"),
+                        rs.getString("phone")
+                );
+                list.add(u);
+            }
+        }
+        return list;
     }
 }

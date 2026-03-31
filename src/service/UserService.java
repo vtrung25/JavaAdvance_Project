@@ -5,6 +5,8 @@ import model.User;
 import util.PasswordUltil;
 
 import java.sql.SQLException;
+import java.util.ArrayList;
+import java.util.List;
 
 public class UserService {
     private UserDAO userDAO = new UserDAO();
@@ -62,9 +64,6 @@ public class UserService {
 
     // Đăng nhập
     public User login(String username, String password) {
-        if ("admin".equals(username) && "admin123".equals(password)) {
-            return new User(1, "admin", null, "ADMIN", "Management", "0123456789");
-        }
 
         try {
             User user = userDAO.getUserByUsername(username);
@@ -84,6 +83,15 @@ public class UserService {
         } catch (Exception e) {
             System.out.println("Lỗi kiểm tra username: " + e.getMessage());
             return true;
+        }
+    }
+
+    public List<User> getSupportStaff() {
+        try {
+            return userDAO.getSupportStaff();
+        } catch (SQLException e) {
+            System.out.println("Lỗi khi lấy danh sách Support Staff: " + e.getMessage());
+            return new ArrayList<>();
         }
     }
 }

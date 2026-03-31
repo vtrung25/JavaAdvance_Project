@@ -60,7 +60,7 @@ public class MenuMain {
 
                 boolean ok = userService.registerEmployee(username, password, dept, phone);
                 System.out.println(ok ? "Đăng ký thành công!" : "Đăng ký thất bại!");
-
+                main(args);
             } else if (choice == 2) {
                 // Đăng nhập với validation
             String username;

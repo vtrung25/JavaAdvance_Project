@@ -17,7 +17,7 @@ public class MenuSupportStaff {
             System.out.println("=== MENU SUPPORT STAFF ===");
             System.out.println("1. Xem công việc được phân công");
             System.out.println("2. Cập nhật trạng thái chuẩn bị");
-            System.out.println("0. Thoát");
+            System.out.println("0. Đăng xuất");
             int choice = InputValidate.getInteger(sc, "Chọn: ", "Lựa chọn không hợp lệ!");
 
             switch (choice) {
@@ -45,6 +45,7 @@ public class MenuSupportStaff {
                     System.out.println(ok ? "Cập nhật thành công!" : "Cập nhật thất bại!");
                 }
                 case 0 -> {
+                    MenuMain.main(new String[]{});
                     return;
                 }
             }
